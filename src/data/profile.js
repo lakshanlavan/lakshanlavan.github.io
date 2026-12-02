@@ -373,7 +373,7 @@ export const projects = [
       context:
         'Warehouse sites with Hikvision / EZVIZ IP cameras: one Docker container on an Ubuntu server, HTTPS web UI, remote access through Cloudflare Tunnel, Android app for security staff',
       evidence:
-        'Based on the EyeDw v1.0.0 server and EyeDw Android v1.0.1 repositories and guides. The video engine (ingestion, detection, tracking, recording) is built on open-source NVR code; the security workflow, UI and Android app are EyeDw’s own. To protect privacy, every person in the real footage is pixelated in every frame and vehicle number plates are pixelated; camera images inside the web screenshots are blurred; the Android screens use demonstration data. Face recognition is disabled in the product.',
+        'Based on the EyeDw v1.0.0 server and EyeDw Android v1.0.1 repositories and guides. The video engine (ingestion, detection, tracking, recording) is built on open-source NVR code; the security workflow, UI and Android app are EyeDw’s own. In the tracking clip, the zone, track path, times, schedule and incident lifecycle come from EyeDw’s own database; the person box is redrawn by the anonymisation pass. To protect privacy, every person in the real footage is pixelated in every frame and vehicle number plates are pixelated; camera images inside the web screenshots are blurred; the Android screens use demonstration data. Face recognition is disabled in the product.',
       hero: {
         src: `${BASE}/assets/projects/eyedw/eyedw-web-dashboard.webp`,
         alt: 'Real EyeDw web security dashboard: site secure banner, security mode, AI detection, recording and camera status, incident queue of gate-entry person alerts, camera health and recording retention.',
@@ -382,7 +382,7 @@ export const projects = [
         video: `${BASE}/assets/projects/eyedw/eyedw-tracking.mp4`,
         videoPoster: `${BASE}/assets/projects/eyedw/eyedw-tracking-poster.jpg`,
         videoCaption:
-          'Real recording from an EyeDw camera (30 Nov 2026): a person is detected and tracked into the gate-entry restricted zone, which raised a security incident. The yellow line is the track path EyeDw recorded for this person; the person and all number plates are pixelated in every frame.',
+          'Real recording from an EyeDw camera (30 Nov 2026) in an EyeDw tracking view. A person is tracked into the restricted “Gate entry” zone during armed hours, and the panel follows the event step by step: detection, zone entry with a live time-in-zone counter, then the incident, the push alarm to the Android app and the acknowledgement. The person and all number plates are pixelated in every frame.',
       },
       metrics: [
         { value: '~30 ms', label: 'Person-detection inference on CPU' },
