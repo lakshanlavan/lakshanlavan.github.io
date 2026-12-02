@@ -138,168 +138,6 @@ export const capabilities = [
 // also get a detail page at /projects/:id (see pages/ProjectDetail.jsx); the
 // card copy stays short and the full engineering write-up lives there.
 export const projects = [
-  /* ── WareGuard: drawn from the WareGuard v1.0 documentation package
-     (9 Nov 2026). Only end-user screenshots rendered with demonstration data
-     and a non-sensitive concept diagram are published here; the internal
-     manuals, server guide and evidence stay out of this public site. ── */
-  {
-    id: 'wareguard',
-    category: 'Industrial IoT · Embedded Systems · Mobile',
-    title: 'WareGuard: Smart IoT Alarm Monitoring & Control',
-    description:
-      'End-to-end platform for monitoring and remotely switching 12 V warehouse alarm sirens. ESP32 controllers keep two independent MQTT-over-TLS sessions (Wi-Fi and SIM/cellular), a FastAPI + PostgreSQL backend enforces per-warehouse access, and an Android app and Windows provisioning tool only report an alarm as switched once the controller reads its own output back.',
-    tags: ['ESP32', 'MQTT/TLS', 'SIM800L', 'FastAPI', 'PostgreSQL', 'Flutter'],
-    image: `${BASE}/assets/projects/wareguard/wareguard-dashboard-tablet.webp`,
-    imageAlt:
-      'WareGuard mobile dashboard on a tablet showing three active alarms, warehouse, device and online counts, and per-warehouse status cards.',
-    accent: 'teal',
-    detail: true,
-    caseStudy: {
-      subtitle:
-        'Remote, device-confirmed control of warehouse sirens over two independent network paths, from USB provisioning to the mobile app.',
-      period: '2026 · v1.0 release 9 Nov 2026',
-      role: 'Embedded AI Engineer, Digit Web Lanka (Pvt) Ltd.',
-      context:
-        'Warehouses with 12 V alarm sirens: one ESP32 controller per siren circuit, Dockerised backend on a Linux host, hosted Mosquitto broker',
-      evidence:
-        'Based on the WareGuard v1.0 documentation package (five manuals, 9 November 2026). Screenshots were rendered by the applications’ own test harnesses with demonstration data: no production system, customer record or live device is shown.',
-      hero: {
-        src: `${BASE}/assets/projects/wareguard/wareguard-dashboard-tablet.webp`,
-        alt: 'WareGuard mobile dashboard on a tablet: a red “3 alarms active” banner, tiles for 3 warehouses, 7 devices, 6 online and 3 alarms active, and status cards for London and Manchester warehouses.',
-        caption:
-          'WareGuard mobile dashboard: live alarm banner, fleet counts and per-warehouse status with online/offline health at a glance.',
-      },
-      metrics: [
-        { value: '2', label: 'Independent paths per controller: Wi-Fi + SIM' },
-        { value: '20 s', label: 'Device-acknowledgement window per command' },
-        { value: '606', label: 'Automated tests passing on the release' },
-        { value: '300+', label: 'Pages across five delivered manuals' },
-      ],
-      problem:
-        'Warehouse sirens could only be switched on site, a single network link was a single point of failure, and “command sent” was easily mistaken for “alarm switched”. The platform also had to give different people different levels of access per warehouse, avoid shared device credentials, and let operators act on a whole site at once without losing sight of which individual alarms actually responded.',
-      solution:
-        'Each siren is driven by an ESP32 controller that keeps two MQTT sessions to the broker at the same time: one over the warehouse Wi-Fi and one over a SIM800L cellular (PPP) link, each with its own last-will so the backend sees exactly which path is up. The mobile app calls a FastAPI backend over HTTPS; the backend checks the user’s permission for that warehouse, records the command and publishes it to the controller’s own command topic. The controller validates it, switches its GPIO output and reads the pin back, and the command is only marked confirmed when that read-back matches. Otherwise it is failed, or timed out after 20 seconds. Controllers are prepared over USB with a Windows tool that installs approved firmware and a one-time cloud claim, which the device exchanges for its own MQTT account and access-control list.',
-      architectureTitle: 'System architecture',
-      architecture: [
-        'WareGuard Device Setup (Windows): USB flashing, Wi-Fi / cellular configuration, one-time cloud claim',
-        'ESP32 controller (Classic or S3): firmware with Wi-Fi session + SIM800L cellular session',
-        'GPIO alarm output → driver stage → 12 V siren, with pin read-back on every change',
-        'Mosquitto broker: MQTT v5 over TLS (8883), one account + ACL per device',
-        'FastAPI backend: commands, acknowledgements, heartbeats, per-warehouse access, audit log',
-        'PostgreSQL with Alembic migrations, deployed with Docker Compose',
-        'WareGuard mobile app (Android): monitoring, individual and warehouse-wide alarm control',
-      ],
-      architectureNote:
-        'Each controller publishes only to its own state, heartbeat and availability topics and subscribes only to its own command topic; production firmware refuses non-TLS MQTT and verifies the broker certificate.',
-      contributionNote: 'Scoped to my work on the WareGuard v1.0 release at Digit Web Lanka.',
-      contribution: [
-        'Engineered the dual-channel connectivity model: concurrent Wi-Fi and cellular (PPP) MQTT sessions per controller, automatic reconnection, and per-channel online/offline reporting via retained availability messages and last-will.',
-        'Implemented device-confirmed alarm control end to end: command IDs, stale-command rejection, duplicate re-acknowledgement, GPIO read-back in the acknowledgement, and backend states of sent, confirmed, failed and timed out.',
-        'Designed the shared-output board profile, where the Wi-Fi and SIM requests are OR-ed onto one physical output, and made the app state explicitly when one channel is holding the siren on.',
-        'Built Warehouse Wi-Fi ALL ON / ALL OFF: preview, press-and-hold confirmation, one ordinary per-device command to each eligible controller, live per-device results, honest partial results and “send again” for the devices that did not respond.',
-        'Set up secure device onboarding: one-time claims stored only as hashes and exchanged over HTTPS for a random per-device MQTT credential and ACL.',
-        'Built per-warehouse access control (view-only or control) on top of admin/operator roles, with an audit log and activity feed.',
-        'Developed the Windows provisioning tool workflow: chip detection, approved-firmware selection, identity verification after flashing, configuration and diagnostics with guarded output tests.',
-        'Prepared the production deployment procedure with a database backup before every deployment and protection against unsafe rollbacks.',
-        'Wrote and validated the v1.0 documentation set: technical reference, user guide, server administration, ESP32 firmware & hardware guide and quick start, with 13 diagrams and a source-reference matrix.',
-      ],
-      hardware: [
-        { name: 'ESP32 controller boards', note: 'Classic ESP32 and ESP32-S3 board profiles' },
-        { name: 'SIM800L GSM modem', note: 'Cellular PPP data link for the backup MQTT session (Classic boards)' },
-        { name: 'Alarm output stage', note: 'GPIO4 (and GPIO18 on dual-output boards) driving 12 V sirens' },
-        { name: 'Warehouse Wi-Fi', note: 'Primary network path for the Wi-Fi MQTT session' },
-        { name: 'USB connection', note: 'Flashing, serial configuration and diagnostics from the technician PC' },
-      ],
-      firmwareTitle: 'Firmware & software',
-      firmware: [
-        'ESP32 firmware (C++): dual MQTT sessions, TLS with certificate verification, heartbeats every 30 s (Wi-Fi) and 120 s (SIM).',
-        'Board profiles: ESP32_CLASSIC (two outputs), ESP32_CLASSIC_SHARED (one OR-ed output) and ESP32_S3.',
-        'FastAPI REST backend with JWT authentication, PostgreSQL and Alembic migrations.',
-        'Mosquitto with dynamic security: one account and role per device, managed by the backend.',
-        'Flutter Android app: Dashboard, Warehouses, Devices, Activity and Settings.',
-        'Flutter Windows app (WareGuard Device Setup) using esptool for flashing.',
-        'Docker Compose deployment on Ubuntu with pre-deployment database backups.',
-      ],
-      challenges: [
-        {
-          title: '“Sent” is not “done”',
-          body: 'A broker acknowledgement only proves the message left the server. The controller now reads its own output pin back and reports the measured state; the backend confirms a command only when that matches the request, and the app never shows “sent” as success.',
-        },
-        {
-          title: 'One network link is one point of failure',
-          body: 'Every controller holds a Wi-Fi session and a cellular session at the same time, each with its own heartbeat and last-will. A device counts as online while either path is up, and the app shows each channel separately.',
-        },
-        {
-          title: 'Two alarm requests, one physical output',
-          body: 'On shared-output boards the Wi-Fi and SIM requests drive the same pin. Switching the Wi-Fi alarm off while the SIM alarm is on is correctly confirmed, but the siren stays on, so the app says so explicitly instead of implying silence.',
-        },
-        {
-          title: 'Acting on a whole warehouse honestly',
-          body: 'ALL ON / ALL OFF sends one ordinary command per eligible device rather than a broadcast, skips offline devices, never touches SIM alarms, and reports partial results device by device with a retry for the ones that did not confirm.',
-        },
-        {
-          title: 'No shared device credentials',
-          body: 'Each controller is provisioned with a one-time claim that the server stores only as a hash. On first boot the device exchanges it for its own random MQTT account and ACL, so one compromised device cannot read or command another.',
-        },
-      ],
-      outcome:
-        'The v1.0 release shipped with the backend in production, the Android app and the Windows provisioning tool released, and 606 automated tests passing across backend (193), mobile (93), desktop (232) and firmware (88). It was delivered with a five-manual documentation package. Formal hardware acceptance of Warehouse Wi-Fi ALL ON / ALL OFF on real controllers is still pending, and a “confirmed” command proves the controller’s GPIO read-back rather than that the siren itself sounded. Both limits are documented openly.',
-      stack: ['ESP32', 'C++', 'SIM800L', 'MQTT v5', 'TLS', 'Mosquitto', 'FastAPI', 'PostgreSQL', 'Alembic', 'Docker Compose', 'Flutter', 'Android', 'Windows', 'esptool'],
-      gallery: [
-        {
-          src: `${BASE}/assets/projects/wareguard/wareguard-warehouse-detail.webp`,
-          alt: 'WareGuard mobile warehouse detail screen listing alarm controllers with their Wi-Fi and SIM connection state.',
-          caption: 'Warehouse detail: every controller with its Wi-Fi and SIM channel state.',
-        },
-        {
-          src: `${BASE}/assets/projects/wareguard/wareguard-device-control.webp`,
-          alt: 'WareGuard device control screen with separate press-and-hold Wi-Fi and SIM alarm controls.',
-          caption: 'Device control: separate press-and-hold Wi-Fi and SIM alarm controls.',
-        },
-        {
-          src: `${BASE}/assets/projects/wareguard/wareguard-device-confirmed.webp`,
-          alt: 'WareGuard screen showing an alarm command confirmed by the device.',
-          caption: 'A command is shown as done only after the controller confirms it.',
-        },
-        {
-          src: `${BASE}/assets/projects/wareguard/wareguard-sim-holds-siren.webp`,
-          alt: 'Device screen showing the Wi-Fi alarm off while the siren output stays on because the SIM alarm is on.',
-          caption: 'Shared output made explicit: Wi-Fi alarm off, siren held on by the SIM alarm.',
-        },
-        {
-          src: `${BASE}/assets/projects/wareguard/wareguard-wifi-all-panel.webp`,
-          alt: 'London Warehouse panel with ALL ON and ALL OFF buttons, a note that only Wi-Fi alarms are switched, and the device list.',
-          caption: 'Warehouse Wi-Fi ALL ON / ALL OFF: SIM alarms untouched, offline devices skipped.',
-        },
-        {
-          src: `${BASE}/assets/projects/wareguard/wareguard-wifi-all-partial.webp`,
-          alt: 'Wi-Fi alarm result showing partly done: three of four alarms confirmed on and one device offline, with a send again button.',
-          caption: 'Honest partial result: 3 of 4 confirmed, 1 offline, with “send again” for the remainder.',
-        },
-        {
-          src: `${BASE}/assets/projects/wareguard/wareguard-device-setup-home.webp`,
-          alt: 'WareGuard Device Setup Windows app showing a connected ESP32-S3 controller with cloud, MQTT Wi-Fi and MQTT SIM status and a firmware update available.',
-          caption: 'WareGuard Device Setup (Windows): connected controller, cloud and MQTT status, approved firmware update.',
-        },
-        {
-          src: `${BASE}/assets/projects/wareguard/wareguard-device-setup-ready.webp`,
-          alt: 'WareGuard Device Setup “Device ready” screen with firmware, Wi-Fi, cellular, cloud and both MQTT sessions online, and a completed progress list from detecting to cloud activation.',
-          caption: 'Provisioning complete: detect, flash, configure, reboot, connect and cloud activation, with both MQTT sessions online.',
-        },
-        {
-          src: `${BASE}/assets/projects/wareguard/wareguard-device-setup-diagnostics.webp`,
-          alt: 'Diagnostics screen with device, network, cellular signal, cloud registration and guarded alarm output tests.',
-          caption: 'Diagnostics: Wi-Fi and cellular links, cloud sessions and guarded alarm-output tests.',
-        },
-        {
-          src: `${BASE}/assets/projects/wareguard/wareguard-shared-output-concept.webp`,
-          alt: 'Diagram: Wi-Fi request and SIM request combined with OR onto GPIO4, through the driver stage to the 12 V siren, with GPIO18 as a high-impedance input.',
-          caption: 'Shared-output board profile: two logical alarm requests OR-ed onto one physical output.',
-        },
-      ],
-    },
-  },
-
   {
     id: 'cleancity',
     category: 'Edge-to-Cloud Computer Vision · Smart City',
@@ -509,10 +347,6 @@ export const projects = [
     },
   },
 
-
-
-
-
   {
     id: 'face-recognition',
     category: 'Commercial Edge AI · Computer Vision',
@@ -683,9 +517,6 @@ export const projects = [
     },
   },
 
-
-
-
   {
     id: 'agrarian',
     category: 'AI / Drone Agriculture · Computer Vision',
@@ -700,166 +531,167 @@ export const projects = [
     accent: 'blue',
   },
 
-
-
+  /* ── WareGuard: drawn from the WareGuard v1.0 documentation package
+     (9 Nov 2026). Only end-user screenshots rendered with demonstration data
+     and a non-sensitive concept diagram are published here; the internal
+     manuals, server guide and evidence stay out of this public site. ── */
   {
-    id: 'exosuit',
-    category: 'Wearable Robotics Research · Mechanism Design',
-    title: 'Passive Shoulder Exosuit: Overhead Work Assistance',
+    id: 'wareguard',
+    category: 'Industrial IoT · Embedded Systems · Mobile',
+    title: 'WareGuard: Smart IoT Alarm Monitoring & Control',
     description:
-      'MPhil embodiment design of a fully passive shoulder exosuit for overhead work, with no motors, no batteries and no control electronics. A torso-mounted compression spring drives a barrel cam whose groove profile shapes the assistance curve, transmitted through independent Bowden cables to a fixed-radius shoulder pulley, delivering 5 / 7.5 / 10 N·m peak assistance from three matched spring-and-preload configurations on one shared cam.',
-    tags: ['FreeCAD', 'Mechanism Design', 'Biomechanics', 'Cam Synthesis', 'Parametric CAD', 'Python'],
-    image: `${BASE}/assets/projects/exosuit/exosuit-assembly-front.webp`,
+      'End-to-end platform for monitoring and remotely switching 12 V warehouse alarm sirens. ESP32 controllers keep two independent MQTT-over-TLS sessions (Wi-Fi and SIM/cellular), a FastAPI + PostgreSQL backend enforces per-warehouse access, and an Android app and Windows provisioning tool only report an alarm as switched once the controller reads its own output back.',
+    tags: ['ESP32', 'MQTT/TLS', 'SIM800L', 'FastAPI', 'PostgreSQL', 'Flutter'],
+    image: `${BASE}/assets/projects/wareguard/wareguard-dashboard-tablet.webp`,
     imageAlt:
-      'CAD render of the bilateral passive shoulder exosuit: back frame, two vertical spring-and-cam modules, Bowden cables routed to both shoulder pivots and a pelvic belt.',
-    accent: 'violet',
+      'WareGuard mobile dashboard on a tablet showing three active alarms, warehouse, device and online counts, and per-warehouse status cards.',
+    accent: 'teal',
     detail: true,
     caseStudy: {
       subtitle:
-        'A wearable device with no power source, where every newton-metre it delivers has to be stored, shaped and released by geometry alone.',
-      period: 'Aug 2026',
-      role: 'MPhil research, covering mechanism design, analysis and CAD embodiment',
-      context: 'AgriTech research project: overhead occupational tasks such as drilling, painting, plastering, grinding and assembly',
+        'Remote, device-confirmed control of warehouse sirens over two independent network paths, from USB provisioning to the mobile app.',
+      period: '2026 · v1.0 release 9 Nov 2026',
+      role: 'Embedded AI Engineer, Digit Web Lanka (Pvt) Ltd.',
+      context:
+        'Warehouses with 12 V alarm sirens: one ESP32 controller per siren circuit, Dockerised backend on a Linux host, hosted Mosquitto broker',
       evidence:
-        'Written from the project repository: the frozen concept and mechanism-selection gate documents, the physics audit, the Python analysis modules and their plots, the parametric FreeCAD build scripts, and the generated CAD validation report.',
+        'Based on the WareGuard v1.0 documentation package (five manuals, 9 November 2026). Screenshots were rendered by the applications’ own test harnesses with demonstration data: no production system, customer record or live device is shown.',
       hero: {
-        src: `${BASE}/assets/projects/exosuit/exosuit-assembly-front.webp`,
-        alt: 'Three-quarter CAD render of the bilateral exosuit showing the back frame rails, two orange spring modules, black Bowden sheaths curving to each shoulder pivot, and the pelvic belt at the base.',
+        src: `${BASE}/assets/projects/wareguard/wareguard-dashboard-tablet.webp`,
+        alt: 'WareGuard mobile dashboard on a tablet: a red “3 alarms active” banner, tiles for 3 warehouses, 7 devices, 6 online and 3 alarms active, and status cards for London and Manchester warehouses.',
         caption:
-          'The bilateral assembly: energy is stored in the two torso modules and delivered to each shoulder through its own Bowden route, so nothing heavy or energetic sits near the head, neck or arms.',
+          'WareGuard mobile dashboard: live alarm banner, fleet counts and per-warehouse status with online/offline health at a glance.',
       },
       metrics: [
-        { value: '5 / 7.5 / 10', label: 'N·m peak assistance: LOW / MED / HIGH' },
-        { value: '91.2 %', label: 'Arm gravitational moment compensated at HIGH' },
-        { value: '38 / 38', label: 'CAD validation checks passing, zero critical' },
-        { value: 'Zero', label: 'Motors, batteries or control electronics' },
+        { value: '2', label: 'Independent paths per controller: Wi-Fi + SIM' },
+        { value: '20 s', label: 'Device-acknowledgement window per command' },
+        { value: '606', label: 'Automated tests passing on the release' },
+        { value: '300+', label: 'Pages across five delivered manuals' },
       ],
       problem:
-        'Holding a tool above shoulder height loads the shoulder continuously, and the resulting fatigue and injury are among the most common occupational complaints in construction and agricultural work. A powered exoskeleton can solve it, but it brings batteries, motors, charging and maintenance into environments that tolerate none of them. The brief was therefore a fully passive device: it must supply useful assistance without any power source, follow the shape of the gravitational load rather than fighting it, avoid over-assisting when the arm is low, keep energetic components away from the head and neck, and be adjustable across users and tasks without becoming a mechanism nobody can service.',
+        'Warehouse sirens could only be switched on site, a single network link was a single point of failure, and “command sent” was easily mistaken for “alarm switched”. The platform also had to give different people different levels of access per warehouse, avoid shared device credentials, and let operators act on a whole site at once without losing sight of which individual alarms actually responded.',
       solution:
-        'Gravity on the arm follows a sine curve with elevation angle, so the assistance was designed to follow the same shape rather than a constant force. A compression spring housed in a torso module pushes on a roller follower running in the groove of a cylindrical barrel cam; because the groove profile decides how much the spring extends per degree of shoulder rotation, the cam (not the spring) is what shapes the torque curve. A Bowden cable carries that force from the module to a fixed-radius pulley at the shoulder, so the arm carries only a pulley and a cable while all stored energy stays on the torso. Three assistance levels come from three matched spring-and-preload pairs chosen so their ratio stays constant, which means one cam profile serves all three levels exactly. Below about 30° of elevation the cam is deliberately flat, so the device does nothing while the arm hangs and engages through a smooth blend as it rises.',
-      architectureTitle: 'The force path, shoulder to spring',
+        'Each siren is driven by an ESP32 controller that keeps two MQTT sessions to the broker at the same time: one over the warehouse Wi-Fi and one over a SIM800L cellular (PPP) link, each with its own last-will so the backend sees exactly which path is up. The mobile app calls a FastAPI backend over HTTPS; the backend checks the user’s permission for that warehouse, records the command and publishes it to the controller’s own command topic. The controller validates it, switches its GPIO output and reads the pin back, and the command is only marked confirmed when that read-back matches. Otherwise it is failed, or timed out after 20 seconds. Controllers are prepared over USB with a Windows tool that installs approved firmware and a one-time cloud claim, which the device exchanges for its own MQTT account and access-control list.',
+      architectureTitle: 'System architecture',
       architecture: [
-        'Padded upper-arm cuff: a broad 220° shell spreading the link force along the arm rather than at a point',
-        'Adjustable arm link: telescoping load path carrying the assistance moment, sized to the wearer',
-        'Shoulder revolute: 30 mm fixed-radius pulley on a 16 mm shaft, with hard stops at 0° and 150°',
-        'Two passive translation stages: ±5 mm of orthogonal travel so the pivot can follow the wearer’s joint centre',
-        'Independent Bowden cable and sheath per side: force from the torso to the shoulder, left and right uncoupled',
-        'Winding drum, 15 mm radius: converts 78.54 mm of cable travel into 300° of cam rotation, a 2:1 amplification',
-        'Barrel cam and axial roller follower: a 35 mm centre-radius groove whose profile shapes the whole torque curve',
-        'Linear compression spring: the only energy store in the device, held longitudinally in the torso module',
-        'Back frame and pelvic belt: closes the reaction path and biases it toward the pelvis rather than the shoulders',
+        'WareGuard Device Setup (Windows): USB flashing, Wi-Fi / cellular configuration, one-time cloud claim',
+        'ESP32 controller (Classic or S3): firmware with Wi-Fi session + SIM800L cellular session',
+        'GPIO alarm output → driver stage → 12 V siren, with pin read-back on every change',
+        'Mosquitto broker: MQTT v5 over TLS (8883), one account + ACL per device',
+        'FastAPI backend: commands, acknowledgements, heartbeats, per-warehouse access, audit log',
+        'PostgreSQL with Alembic migrations, deployed with Docker Compose',
+        'WareGuard mobile app (Android): monitoring, individual and warehouse-wide alarm control',
       ],
       architectureNote:
-        'The governing relation is τ(θ) = η · (F₀ + k·h(θ)) · |dh/dθ|. The spring sets the force scale, but the cam’s lift gradient is what shapes the curve. That distinction is the whole design: it means one cam profile can serve three assistance levels, and it means the torque shape can be synthesised rather than approximated.',
-      contributionNote:
-        'Sole author of the mechanism selection, the analysis, the CAD embodiment and the validation tooling.',
+        'Each controller publishes only to its own state, heartbeat and availability topics and subscribes only to its own command topic; production firmware refuses non-TLS MQTT and verifies the broker certificate.',
+      contributionNote: 'Scoped to my work on the WareGuard v1.0 release at Digit Web Lanka.',
       contribution: [
-        'Built a quasi-static biomechanical model of the shoulder to establish what the device actually has to oppose, giving a peak gravitational moment of 10.96 N·m at 90° elevation for the arm alone, and 19.5 and 28.0 N·m with a one- and two-kilogram tool in hand.',
-        'Compared four candidate assistance profiles (sine-proportional, linear ramp, smoothstep plateau and a literature-derived spring-cam curve) against that gravitational curve, and selected the sine-proportional target because it holds a constant percentage of compensation instead of over-assisting at high elevation.',
-        'Ran a formal mechanism-selection gate over five candidate architectures, excluding three on hard constraints before any scoring, then scored the two survivors against pre-declared weights and documented the reasoning as an auditable record rather than a conclusion.',
-        'Derived the transmission: a 30 mm shoulder pulley against a 15 mm winding drum giving a 2:1 amplification, so 150° of shoulder elevation maps onto a 300° cam sweep and 78.54 mm of cable travel.',
-        'Synthesised the barrel-cam groove profile from the energy requirement rather than fitting a curve to it, with a quintic blend joining the low-angle dead zone to the active region so assistance ramps in without a torque step.',
-        'Sized the three assistance levels as matched spring-and-preload configurations (stiffnesses of 3.5, 5.25 and 7.0 N/mm against preloads of 30, 45 and 60 N) chosen so the preload-to-stiffness ratio stays constant and a single cam profile scales exactly across all three.',
-        'Audited the stage-two physics and found the governing equation was wrong: the original relation double-counted the profile element and ran the energy flow backwards, leaving the design short by roughly a factor of five. Rederived it, proved conservation across the corrected model, and rebuilt every downstream number from it.',
-        'Repackaged the mechanism from a polar disc cam to a cylindrical barrel cam with an axial follower after the disc form failed its packaging gate, which brought the maximum working pressure angle down from 33.5° to 12.4°.',
-        'Modelled the Bowden transmission including its efficiency losses and bend-radius sensitivity, and routed both sheaths to hold a minimum bend radius of 106.9 mm so the predicted efficiency is achievable rather than assumed.',
-        'Designed the shoulder to tolerate the fact that the device pivot and the wearer’s joint centre never coincide, using two compact orthogonal translation stages so misalignment is absorbed by the mechanism instead of by the wearer’s soft tissue.',
-        'Built the entire CAD embodiment parametrically in FreeCAD as scripted parts: frame, pelvic interface, shoulder mechanism, arm link, cuff, both spring modules, Bowden routing and the bilateral assembly, so the whole model rebuilds from source rather than being hand-edited.',
-        'Wrote an automated validation suite that reads the built model back and checks it: mirror symmetry of every bilateral pair, pivot alignment, clearance across all moving pairs, interface continuity along the force path, spring fit inside its module, transmission ratios, range of motion and export integrity.',
-        'Ran a pre-submission audit that found six defects the validator could not see, including a pulley buried inside its housing, a broken force path with gaps up to 173 mm, a spring that did not physically fit its module and mirrored parts that were not true mirrors, corrected all six in the CAD and extended the validator from 28 to 38 checks so each one is caught automatically from then on.',
-        'Carried out an FMEA of the stored-energy hazard and designed the safety system around capturing energy rather than dumping it: containment, hard stops, covers, capture-and-lock release and quick disconnects, ordered so energy is captured first, assistance isolated second and the wearer freed third.',
-        'Classified every subsystem as prior art, adapted principle or original embodiment decision, with sources recorded, so the contribution claim is explicit about what is new and what is not.',
+        'Engineered the dual-channel connectivity model: concurrent Wi-Fi and cellular (PPP) MQTT sessions per controller, automatic reconnection, and per-channel online/offline reporting via retained availability messages and last-will.',
+        'Implemented device-confirmed alarm control end to end: command IDs, stale-command rejection, duplicate re-acknowledgement, GPIO read-back in the acknowledgement, and backend states of sent, confirmed, failed and timed out.',
+        'Designed the shared-output board profile, where the Wi-Fi and SIM requests are OR-ed onto one physical output, and made the app state explicitly when one channel is holding the siren on.',
+        'Built Warehouse Wi-Fi ALL ON / ALL OFF: preview, press-and-hold confirmation, one ordinary per-device command to each eligible controller, live per-device results, honest partial results and “send again” for the devices that did not respond.',
+        'Set up secure device onboarding: one-time claims stored only as hashes and exchanged over HTTPS for a random per-device MQTT credential and ACL.',
+        'Built per-warehouse access control (view-only or control) on top of admin/operator roles, with an audit log and activity feed.',
+        'Developed the Windows provisioning tool workflow: chip detection, approved-firmware selection, identity verification after flashing, configuration and diagnostics with guarded output tests.',
+        'Prepared the production deployment procedure with a database backup before every deployment and protection against unsafe rollbacks.',
+        'Wrote and validated the v1.0 documentation set: technical reference, user guide, server administration, ESP32 firmware & hardware guide and quick start, with 13 diagrams and a source-reference matrix.',
       ],
-      specTitle: 'Mechanism & structure',
       hardware: [
-        { name: 'Barrel cam and axial roller follower', note: '35 mm centre radius, 300° working groove: the element that shapes the assistance curve' },
-        { name: 'Linear compression spring', note: 'Three matched configurations at 3.5 / 5.25 / 7.0 N/mm with 30 / 45 / 60 N preload; the only energy store' },
-        { name: 'Winding drum and shoulder pulley', note: '15 mm and 30 mm radii giving a 2:1 amplification across 78.54 mm of cable travel' },
-        { name: 'Bowden cable and PTFE sheath', note: 'Independent left and right routes, minimum bend radius held at 106.9 mm' },
-        { name: 'Shoulder revolute with translation stages', note: '16 mm shaft, hard stops at 0° and 150°, plus ±5 mm of passive orthogonal self-alignment' },
-        { name: 'Padded upper-arm cuff', note: '220° shell over a 96 mm contact length, with straps and a quick release' },
-        { name: 'Back frame and pelvic interface', note: 'Twin rails and cross-members with no hard central spinal rail, biasing reaction load into the pelvis' },
-        { name: 'Safety system', note: 'Containment, stops, covers, capture-and-lock release and quick disconnects around a 25.7 J stored-energy hazard' },
+        { name: 'ESP32 controller boards', note: 'Classic ESP32 and ESP32-S3 board profiles' },
+        { name: 'SIM800L GSM modem', note: 'Cellular PPP data link for the backup MQTT session (Classic boards)' },
+        { name: 'Alarm output stage', note: 'GPIO4 (and GPIO18 on dual-output boards) driving 12 V sirens' },
+        { name: 'Warehouse Wi-Fi', note: 'Primary network path for the Wi-Fi MQTT session' },
+        { name: 'USB connection', note: 'Flashing, serial configuration and diagnostics from the technician PC' },
       ],
-      firmwareTitle: 'Analysis & CAD toolchain',
+      firmwareTitle: 'Firmware & software',
       firmware: [
-        'Python biomechanical model of the quasi-static gravitational shoulder moment, with and without a hand-held tool.',
-        'Assistance-profile comparison across four candidate curves, plotted against the gravitational load.',
-        'Cam synthesis from the energy requirement, with a quintic C² blend joining the dead zone to the active region.',
-        'Bowden transmission model including efficiency and bend-radius sensitivity analysis.',
-        'Physics audit script that re-derives the governing relation and proves energy conservation across the corrected model.',
-        'Parametric FreeCAD build scripts: every part generated from source, ten files rebuilding to a 265-solid bilateral assembly.',
-        'Automated CAD validator, extended from 28 to 38 checks, covering symmetry, clearance, force-path continuity, spring fit, ratios, range of motion and export integrity.',
-        'Scripted presentation build that regenerates every render and figure from the current model, so no figure can drift from the CAD.',
+        'ESP32 firmware (C++): dual MQTT sessions, TLS with certificate verification, heartbeats every 30 s (Wi-Fi) and 120 s (SIM).',
+        'Board profiles: ESP32_CLASSIC (two outputs), ESP32_CLASSIC_SHARED (one OR-ed output) and ESP32_S3.',
+        'FastAPI REST backend with JWT authentication, PostgreSQL and Alembic migrations.',
+        'Mosquitto with dynamic security: one account and role per device, managed by the backend.',
+        'Flutter Android app: Dashboard, Warehouses, Devices, Activity and Settings.',
+        'Flutter Windows app (WareGuard Device Setup) using esptool for flashing.',
+        'Docker Compose deployment on Ubuntu with pre-deployment database backups.',
       ],
       challenges: [
         {
-          title: 'The governing equation was wrong, and everything downstream was built on it',
-          body: 'A stage-two audit found the relation used to size the spring and cam double-counted the profile element and ran the energy flow in the wrong direction: the spring was modelled as absorbing energy while the arm rose, when it must release it. The design was short by roughly a factor of five and was not physically possible. The correct relation makes the cam’s lift gradient the profile shaper and the pulley radius merely a force scale. Every number after it was rebuilt from the corrected model, with a conservation proof recorded as evidence rather than a claim.',
+          title: '“Sent” is not “done”',
+          body: 'A broker acknowledgement only proves the message left the server. The controller now reads its own output pin back and reports the measured state; the backend confirms a command only when that matches the request, and the app never shows “sent” as success.',
         },
         {
-          title: 'A cam that worked on paper and would not fit on a body',
-          body: 'The original polar disc cam satisfied the torque requirement and failed its packaging gate: the working pressure angle reached 33.5°, which loads the follower sideways instead of along its travel. Moving to a cylindrical barrel cam with an axial follower unrolled the same profile along a longer path, bringing the maximum pressure angle down to 12.4° and letting the spring lie longitudinally in a slim torso module instead of radially in a wide disc.',
+          title: 'One network link is one point of failure',
+          body: 'Every controller holds a Wi-Fi session and a cellular session at the same time, each with its own heartbeat and last-will. A device counts as online while either path is up, and the app shows each channel separately.',
         },
         {
-          title: 'Assisting the arm without fighting it near the bottom',
-          body: 'A device that pushes the arm upward while it hangs is worse than no device: it has to be resisted all day. The cam is deliberately flat below roughly 30° of elevation, so the mechanism is inert through the resting range, and a quintic blend ramps engagement across a narrow band above it so assistance arrives without a step. Matching the sine shape of gravity itself then keeps the compensation percentage constant instead of peaking where the arm needs it least.',
+          title: 'Two alarm requests, one physical output',
+          body: 'On shared-output boards the Wi-Fi and SIM requests drive the same pin. Switching the Wi-Fi alarm off while the SIM alarm is on is correctly confirmed, but the siren stays on, so the app says so explicitly instead of implying silence.',
         },
         {
-          title: 'The wearer’s shoulder is not where the device thinks it is',
-          body: 'A shoulder is not a fixed hinge, and no strapped-on pivot lines up with a joint centre that migrates as the arm rises. Left rigid, the mismatch is absorbed by the cuff pressing into the arm. Two compact passive translation stages give the pivot ±5 mm of orthogonal travel driven by the wearer’s own motion, so the mechanism yields instead of the tissue.',
+          title: 'Acting on a whole warehouse honestly',
+          body: 'ALL ON / ALL OFF sends one ordinary command per eligible device rather than a broadcast, skips offline devices, never touches SIM alarms, and reports partial results device by device with a retry for the ones that did not confirm.',
         },
         {
-          title: 'A validator that passed a model with a pulley buried inside its housing',
-          body: 'The CAD passed 28 automated checks and a pre-submission audit still found six defects: a pulley intersecting its own housing, a drum fouling its bearing, a force path with gaps up to 173 mm, a spring needing 149.6 mm of space in an 84 mm module, doubled solids in every export, and mirrored parts differing by three percent in volume. Each was fixed in the model, and each became a new automated check. The lesson recorded was that a passing validator only proves the absence of the failures it already knows about.',
-        },
-        {
-          title: 'Storing 25 joules against somebody’s back',
-          body: 'A passive device is only passive while it is assembled: a spring under preload holds real energy, and releasing it is the hazard. The safety design rules out an intentional energy dump entirely: emergency release captures and locks the energy rather than freeing it, with containment, hard stops and covers around it, and quick disconnects ordered so the energy is secured before the wearer is released.',
+          title: 'No shared device credentials',
+          body: 'Each controller is provisioned with a one-time claim that the server stores only as a hash. On first boot the device exchanges it for its own random MQTT account and ACL, so one compromised device cannot read or command another.',
         },
       ],
       outcome:
-        'The design is frozen and the full bilateral CAD embodiment is built, exported and validated: ten parametric source files rebuilding to a 265-solid assembly that passes all 38 automated checks with three warnings and no critical failures. At the HIGH setting it compensates 91.2 % of the arm’s gravitational moment at 90° elevation, delivering 17.3 J of the 25.7 J stored, with a peak cable force of 463 N and a minimum structural factor of safety of 4.6. The contribution is stated honestly: passive shoulder assistance, remote spring storage and Bowden transmission are known principles, and what is claimed as original is the embodiment (the transmission ratio, the spring family, the dead-zone blend and the barrel-cam packaging) with prior art credited subsystem by subsystem. What does not exist is equally clearly recorded: there is no physical prototype, and no torque, EMG, comfort or fatigue testing has been performed, so nothing here is validated on a human being.',
-      stack: ['FreeCAD', 'Parametric CAD', 'Python', 'NumPy', 'Matplotlib', 'Cam Synthesis', 'Biomechanics', 'Bowden Transmission', 'FMEA', 'Design Provenance'],
+        'The v1.0 release shipped with the backend in production, the Android app and the Windows provisioning tool released, and 606 automated tests passing across backend (193), mobile (93), desktop (232) and firmware (88). It was delivered with a five-manual documentation package. Formal hardware acceptance of Warehouse Wi-Fi ALL ON / ALL OFF on real controllers is still pending, and a “confirmed” command proves the controller’s GPIO read-back rather than that the siren itself sounded. Both limits are documented openly.',
+      stack: ['ESP32', 'C++', 'SIM800L', 'MQTT v5', 'TLS', 'Mosquitto', 'FastAPI', 'PostgreSQL', 'Alembic', 'Docker Compose', 'Flutter', 'Android', 'Windows', 'esptool'],
       gallery: [
         {
-          src: `${BASE}/assets/projects/exosuit/exosuit-assembly-rear.webp`,
-          alt: 'Rear three-quarter CAD render showing the back frame rails, two vertical orange spring modules mounted on the torso, Bowden sheaths routed up to each shoulder, and the pelvic belt.',
-          caption: 'From behind: both energy modules sit vertically on the torso, and each drives its own shoulder through an independent Bowden route.',
+          src: `${BASE}/assets/projects/wareguard/wareguard-warehouse-detail.webp`,
+          alt: 'WareGuard mobile warehouse detail screen listing alarm controllers with their Wi-Fi and SIM connection state.',
+          caption: 'Warehouse detail: every controller with its Wi-Fi and SIM channel state.',
         },
         {
-          src: `${BASE}/assets/projects/exosuit/exosuit-module-internals.webp`,
-          alt: 'Exploded CAD view of one torso module showing a compression spring above a cylindrical barrel cam on a shared shaft, with guide rods, bearings and an adjustment screw.',
-          caption: 'Inside a module: the compression spring above, the barrel cam and winding drum coaxial below it, and the preload screw that trims cable tension without changing the assistance level.',
+          src: `${BASE}/assets/projects/wareguard/wareguard-device-control.webp`,
+          alt: 'WareGuard device control screen with separate press-and-hold Wi-Fi and SIM alarm controls.',
+          caption: 'Device control: separate press-and-hold Wi-Fi and SIM alarm controls.',
         },
         {
-          src: `${BASE}/assets/projects/exosuit/exosuit-shoulder-internals.webp`,
-          alt: 'Close CAD view of the shoulder mechanism showing the fixed-radius pulley between bearing housings on a shaft within a structural bracket.',
-          caption: 'The shoulder: a fixed-radius pulley between paired bearings with hard stops. The arm carries only this and the cable; nothing stores energy here.',
+          src: `${BASE}/assets/projects/wareguard/wareguard-device-confirmed.webp`,
+          alt: 'WareGuard screen showing an alarm command confirmed by the device.',
+          caption: 'A command is shown as done only after the controller confirms it.',
         },
         {
-          src: `${BASE}/assets/projects/exosuit/exosuit-assistance-profiles.webp`,
-          alt: 'Three side-by-side plots of torque against shoulder elevation angle comparing four assistance-profile candidates against the gravitational torque curve, for no tool, a one-kilogram tool and a two-kilogram tool.',
-          caption: 'Choosing the profile: four candidate assistance curves against the gravitational load. The sine-proportional curve tracks the shape of gravity, so the percentage compensated stays constant instead of peaking where the arm needs it least.',
+          src: `${BASE}/assets/projects/wareguard/wareguard-sim-holds-siren.webp`,
+          alt: 'Device screen showing the Wi-Fi alarm off while the siren output stays on because the SIM alarm is on.',
+          caption: 'Shared output made explicit: Wi-Fi alarm off, siren held on by the SIM alarm.',
         },
         {
-          src: `${BASE}/assets/projects/exosuit/exosuit-cam-profile.webp`,
-          alt: 'Plot of delivered torque against shoulder elevation angle alongside the cam lift and cam surface radius curves, with a shaded dead zone below thirty degrees.',
-          caption: 'The corrected cam: delivered torque against the sine target, with the cam lift falling as the arm rises because the spring releases into the motion. The shaded band is the deliberate dead zone at low elevation.',
+          src: `${BASE}/assets/projects/wareguard/wareguard-wifi-all-panel.webp`,
+          alt: 'London Warehouse panel with ALL ON and ALL OFF buttons, a note that only Wi-Fi alarms are switched, and the device list.',
+          caption: 'Warehouse Wi-Fi ALL ON / ALL OFF: SIM alarms untouched, offline devices skipped.',
         },
         {
-          src: `${BASE}/assets/projects/exosuit/exosuit-barrel-cam.webp`,
-          alt: 'Three-dimensional plot of the barrel-cam groove path traced around a cylinder, with the axial lift plotted on the vertical axis.',
-          caption: 'The synthesised groove: the assistance curve unrolled onto a cylinder as an axial lift path, which is what the roller follower physically traces.',
+          src: `${BASE}/assets/projects/wareguard/wareguard-wifi-all-partial.webp`,
+          alt: 'Wi-Fi alarm result showing partly done: three of four alarms confirmed on and one device offline, with a send again button.',
+          caption: 'Honest partial result: 3 of 4 confirmed, 1 offline, with “send again” for the remainder.',
+        },
+        {
+          src: `${BASE}/assets/projects/wareguard/wareguard-device-setup-home.webp`,
+          alt: 'WareGuard Device Setup Windows app showing a connected ESP32-S3 controller with cloud, MQTT Wi-Fi and MQTT SIM status and a firmware update available.',
+          caption: 'WareGuard Device Setup (Windows): connected controller, cloud and MQTT status, approved firmware update.',
+        },
+        {
+          src: `${BASE}/assets/projects/wareguard/wareguard-device-setup-ready.webp`,
+          alt: 'WareGuard Device Setup “Device ready” screen with firmware, Wi-Fi, cellular, cloud and both MQTT sessions online, and a completed progress list from detecting to cloud activation.',
+          caption: 'Provisioning complete: detect, flash, configure, reboot, connect and cloud activation, with both MQTT sessions online.',
+        },
+        {
+          src: `${BASE}/assets/projects/wareguard/wareguard-device-setup-diagnostics.webp`,
+          alt: 'Diagnostics screen with device, network, cellular signal, cloud registration and guarded alarm output tests.',
+          caption: 'Diagnostics: Wi-Fi and cellular links, cloud sessions and guarded alarm-output tests.',
+        },
+        {
+          src: `${BASE}/assets/projects/wareguard/wareguard-shared-output-concept.webp`,
+          alt: 'Diagram: Wi-Fi request and SIM request combined with OR onto GPIO4, through the driver stage to the 12 V siren, with GPIO18 as a high-impedance input.',
+          caption: 'Shared-output board profile: two logical alarm requests OR-ed onto one physical output.',
         },
       ],
     },
   },
-
-
-
-
 
   /* ── Server-room monitoring: reconstructed from the NAITA industrial-training
      diary kept at UTECH Technologies (Feb–Jul 2024). Every claim below maps to a
@@ -1048,9 +880,160 @@ export const projects = [
     },
   },
 
-
-
-
+  {
+    id: 'exosuit',
+    category: 'Wearable Robotics Research · Mechanism Design',
+    title: 'Passive Shoulder Exosuit: Overhead Work Assistance',
+    description:
+      'MPhil embodiment design of a fully passive shoulder exosuit for overhead work, with no motors, no batteries and no control electronics. A torso-mounted compression spring drives a barrel cam whose groove profile shapes the assistance curve, transmitted through independent Bowden cables to a fixed-radius shoulder pulley, delivering 5 / 7.5 / 10 N·m peak assistance from three matched spring-and-preload configurations on one shared cam.',
+    tags: ['FreeCAD', 'Mechanism Design', 'Biomechanics', 'Cam Synthesis', 'Parametric CAD', 'Python'],
+    image: `${BASE}/assets/projects/exosuit/exosuit-assembly-front.webp`,
+    imageAlt:
+      'CAD render of the bilateral passive shoulder exosuit: back frame, two vertical spring-and-cam modules, Bowden cables routed to both shoulder pivots and a pelvic belt.',
+    accent: 'violet',
+    detail: true,
+    caseStudy: {
+      subtitle:
+        'A wearable device with no power source, where every newton-metre it delivers has to be stored, shaped and released by geometry alone.',
+      period: 'Aug 2026',
+      role: 'MPhil research, covering mechanism design, analysis and CAD embodiment',
+      context: 'AgriTech research project: overhead occupational tasks such as drilling, painting, plastering, grinding and assembly',
+      evidence:
+        'Written from the project repository: the frozen concept and mechanism-selection gate documents, the physics audit, the Python analysis modules and their plots, the parametric FreeCAD build scripts, and the generated CAD validation report.',
+      hero: {
+        src: `${BASE}/assets/projects/exosuit/exosuit-assembly-front.webp`,
+        alt: 'Three-quarter CAD render of the bilateral exosuit showing the back frame rails, two orange spring modules, black Bowden sheaths curving to each shoulder pivot, and the pelvic belt at the base.',
+        caption:
+          'The bilateral assembly: energy is stored in the two torso modules and delivered to each shoulder through its own Bowden route, so nothing heavy or energetic sits near the head, neck or arms.',
+      },
+      metrics: [
+        { value: '5 / 7.5 / 10', label: 'N·m peak assistance: LOW / MED / HIGH' },
+        { value: '91.2 %', label: 'Arm gravitational moment compensated at HIGH' },
+        { value: '38 / 38', label: 'CAD validation checks passing, zero critical' },
+        { value: 'Zero', label: 'Motors, batteries or control electronics' },
+      ],
+      problem:
+        'Holding a tool above shoulder height loads the shoulder continuously, and the resulting fatigue and injury are among the most common occupational complaints in construction and agricultural work. A powered exoskeleton can solve it, but it brings batteries, motors, charging and maintenance into environments that tolerate none of them. The brief was therefore a fully passive device: it must supply useful assistance without any power source, follow the shape of the gravitational load rather than fighting it, avoid over-assisting when the arm is low, keep energetic components away from the head and neck, and be adjustable across users and tasks without becoming a mechanism nobody can service.',
+      solution:
+        'Gravity on the arm follows a sine curve with elevation angle, so the assistance was designed to follow the same shape rather than a constant force. A compression spring housed in a torso module pushes on a roller follower running in the groove of a cylindrical barrel cam; because the groove profile decides how much the spring extends per degree of shoulder rotation, the cam (not the spring) is what shapes the torque curve. A Bowden cable carries that force from the module to a fixed-radius pulley at the shoulder, so the arm carries only a pulley and a cable while all stored energy stays on the torso. Three assistance levels come from three matched spring-and-preload pairs chosen so their ratio stays constant, which means one cam profile serves all three levels exactly. Below about 30° of elevation the cam is deliberately flat, so the device does nothing while the arm hangs and engages through a smooth blend as it rises.',
+      architectureTitle: 'The force path, shoulder to spring',
+      architecture: [
+        'Padded upper-arm cuff: a broad 220° shell spreading the link force along the arm rather than at a point',
+        'Adjustable arm link: telescoping load path carrying the assistance moment, sized to the wearer',
+        'Shoulder revolute: 30 mm fixed-radius pulley on a 16 mm shaft, with hard stops at 0° and 150°',
+        'Two passive translation stages: ±5 mm of orthogonal travel so the pivot can follow the wearer’s joint centre',
+        'Independent Bowden cable and sheath per side: force from the torso to the shoulder, left and right uncoupled',
+        'Winding drum, 15 mm radius: converts 78.54 mm of cable travel into 300° of cam rotation, a 2:1 amplification',
+        'Barrel cam and axial roller follower: a 35 mm centre-radius groove whose profile shapes the whole torque curve',
+        'Linear compression spring: the only energy store in the device, held longitudinally in the torso module',
+        'Back frame and pelvic belt: closes the reaction path and biases it toward the pelvis rather than the shoulders',
+      ],
+      architectureNote:
+        'The governing relation is τ(θ) = η · (F₀ + k·h(θ)) · |dh/dθ|. The spring sets the force scale, but the cam’s lift gradient is what shapes the curve. That distinction is the whole design: it means one cam profile can serve three assistance levels, and it means the torque shape can be synthesised rather than approximated.',
+      contributionNote:
+        'Sole author of the mechanism selection, the analysis, the CAD embodiment and the validation tooling.',
+      contribution: [
+        'Built a quasi-static biomechanical model of the shoulder to establish what the device actually has to oppose, giving a peak gravitational moment of 10.96 N·m at 90° elevation for the arm alone, and 19.5 and 28.0 N·m with a one- and two-kilogram tool in hand.',
+        'Compared four candidate assistance profiles (sine-proportional, linear ramp, smoothstep plateau and a literature-derived spring-cam curve) against that gravitational curve, and selected the sine-proportional target because it holds a constant percentage of compensation instead of over-assisting at high elevation.',
+        'Ran a formal mechanism-selection gate over five candidate architectures, excluding three on hard constraints before any scoring, then scored the two survivors against pre-declared weights and documented the reasoning as an auditable record rather than a conclusion.',
+        'Derived the transmission: a 30 mm shoulder pulley against a 15 mm winding drum giving a 2:1 amplification, so 150° of shoulder elevation maps onto a 300° cam sweep and 78.54 mm of cable travel.',
+        'Synthesised the barrel-cam groove profile from the energy requirement rather than fitting a curve to it, with a quintic blend joining the low-angle dead zone to the active region so assistance ramps in without a torque step.',
+        'Sized the three assistance levels as matched spring-and-preload configurations (stiffnesses of 3.5, 5.25 and 7.0 N/mm against preloads of 30, 45 and 60 N) chosen so the preload-to-stiffness ratio stays constant and a single cam profile scales exactly across all three.',
+        'Audited the stage-two physics and found the governing equation was wrong: the original relation double-counted the profile element and ran the energy flow backwards, leaving the design short by roughly a factor of five. Rederived it, proved conservation across the corrected model, and rebuilt every downstream number from it.',
+        'Repackaged the mechanism from a polar disc cam to a cylindrical barrel cam with an axial follower after the disc form failed its packaging gate, which brought the maximum working pressure angle down from 33.5° to 12.4°.',
+        'Modelled the Bowden transmission including its efficiency losses and bend-radius sensitivity, and routed both sheaths to hold a minimum bend radius of 106.9 mm so the predicted efficiency is achievable rather than assumed.',
+        'Designed the shoulder to tolerate the fact that the device pivot and the wearer’s joint centre never coincide, using two compact orthogonal translation stages so misalignment is absorbed by the mechanism instead of by the wearer’s soft tissue.',
+        'Built the entire CAD embodiment parametrically in FreeCAD as scripted parts: frame, pelvic interface, shoulder mechanism, arm link, cuff, both spring modules, Bowden routing and the bilateral assembly, so the whole model rebuilds from source rather than being hand-edited.',
+        'Wrote an automated validation suite that reads the built model back and checks it: mirror symmetry of every bilateral pair, pivot alignment, clearance across all moving pairs, interface continuity along the force path, spring fit inside its module, transmission ratios, range of motion and export integrity.',
+        'Ran a pre-submission audit that found six defects the validator could not see, including a pulley buried inside its housing, a broken force path with gaps up to 173 mm, a spring that did not physically fit its module and mirrored parts that were not true mirrors, corrected all six in the CAD and extended the validator from 28 to 38 checks so each one is caught automatically from then on.',
+        'Carried out an FMEA of the stored-energy hazard and designed the safety system around capturing energy rather than dumping it: containment, hard stops, covers, capture-and-lock release and quick disconnects, ordered so energy is captured first, assistance isolated second and the wearer freed third.',
+        'Classified every subsystem as prior art, adapted principle or original embodiment decision, with sources recorded, so the contribution claim is explicit about what is new and what is not.',
+      ],
+      specTitle: 'Mechanism & structure',
+      hardware: [
+        { name: 'Barrel cam and axial roller follower', note: '35 mm centre radius, 300° working groove: the element that shapes the assistance curve' },
+        { name: 'Linear compression spring', note: 'Three matched configurations at 3.5 / 5.25 / 7.0 N/mm with 30 / 45 / 60 N preload; the only energy store' },
+        { name: 'Winding drum and shoulder pulley', note: '15 mm and 30 mm radii giving a 2:1 amplification across 78.54 mm of cable travel' },
+        { name: 'Bowden cable and PTFE sheath', note: 'Independent left and right routes, minimum bend radius held at 106.9 mm' },
+        { name: 'Shoulder revolute with translation stages', note: '16 mm shaft, hard stops at 0° and 150°, plus ±5 mm of passive orthogonal self-alignment' },
+        { name: 'Padded upper-arm cuff', note: '220° shell over a 96 mm contact length, with straps and a quick release' },
+        { name: 'Back frame and pelvic interface', note: 'Twin rails and cross-members with no hard central spinal rail, biasing reaction load into the pelvis' },
+        { name: 'Safety system', note: 'Containment, stops, covers, capture-and-lock release and quick disconnects around a 25.7 J stored-energy hazard' },
+      ],
+      firmwareTitle: 'Analysis & CAD toolchain',
+      firmware: [
+        'Python biomechanical model of the quasi-static gravitational shoulder moment, with and without a hand-held tool.',
+        'Assistance-profile comparison across four candidate curves, plotted against the gravitational load.',
+        'Cam synthesis from the energy requirement, with a quintic C² blend joining the dead zone to the active region.',
+        'Bowden transmission model including efficiency and bend-radius sensitivity analysis.',
+        'Physics audit script that re-derives the governing relation and proves energy conservation across the corrected model.',
+        'Parametric FreeCAD build scripts: every part generated from source, ten files rebuilding to a 265-solid bilateral assembly.',
+        'Automated CAD validator, extended from 28 to 38 checks, covering symmetry, clearance, force-path continuity, spring fit, ratios, range of motion and export integrity.',
+        'Scripted presentation build that regenerates every render and figure from the current model, so no figure can drift from the CAD.',
+      ],
+      challenges: [
+        {
+          title: 'The governing equation was wrong, and everything downstream was built on it',
+          body: 'A stage-two audit found the relation used to size the spring and cam double-counted the profile element and ran the energy flow in the wrong direction: the spring was modelled as absorbing energy while the arm rose, when it must release it. The design was short by roughly a factor of five and was not physically possible. The correct relation makes the cam’s lift gradient the profile shaper and the pulley radius merely a force scale. Every number after it was rebuilt from the corrected model, with a conservation proof recorded as evidence rather than a claim.',
+        },
+        {
+          title: 'A cam that worked on paper and would not fit on a body',
+          body: 'The original polar disc cam satisfied the torque requirement and failed its packaging gate: the working pressure angle reached 33.5°, which loads the follower sideways instead of along its travel. Moving to a cylindrical barrel cam with an axial follower unrolled the same profile along a longer path, bringing the maximum pressure angle down to 12.4° and letting the spring lie longitudinally in a slim torso module instead of radially in a wide disc.',
+        },
+        {
+          title: 'Assisting the arm without fighting it near the bottom',
+          body: 'A device that pushes the arm upward while it hangs is worse than no device: it has to be resisted all day. The cam is deliberately flat below roughly 30° of elevation, so the mechanism is inert through the resting range, and a quintic blend ramps engagement across a narrow band above it so assistance arrives without a step. Matching the sine shape of gravity itself then keeps the compensation percentage constant instead of peaking where the arm needs it least.',
+        },
+        {
+          title: 'The wearer’s shoulder is not where the device thinks it is',
+          body: 'A shoulder is not a fixed hinge, and no strapped-on pivot lines up with a joint centre that migrates as the arm rises. Left rigid, the mismatch is absorbed by the cuff pressing into the arm. Two compact passive translation stages give the pivot ±5 mm of orthogonal travel driven by the wearer’s own motion, so the mechanism yields instead of the tissue.',
+        },
+        {
+          title: 'A validator that passed a model with a pulley buried inside its housing',
+          body: 'The CAD passed 28 automated checks and a pre-submission audit still found six defects: a pulley intersecting its own housing, a drum fouling its bearing, a force path with gaps up to 173 mm, a spring needing 149.6 mm of space in an 84 mm module, doubled solids in every export, and mirrored parts differing by three percent in volume. Each was fixed in the model, and each became a new automated check. The lesson recorded was that a passing validator only proves the absence of the failures it already knows about.',
+        },
+        {
+          title: 'Storing 25 joules against somebody’s back',
+          body: 'A passive device is only passive while it is assembled: a spring under preload holds real energy, and releasing it is the hazard. The safety design rules out an intentional energy dump entirely: emergency release captures and locks the energy rather than freeing it, with containment, hard stops and covers around it, and quick disconnects ordered so the energy is secured before the wearer is released.',
+        },
+      ],
+      outcome:
+        'The design is frozen and the full bilateral CAD embodiment is built, exported and validated: ten parametric source files rebuilding to a 265-solid assembly that passes all 38 automated checks with three warnings and no critical failures. At the HIGH setting it compensates 91.2 % of the arm’s gravitational moment at 90° elevation, delivering 17.3 J of the 25.7 J stored, with a peak cable force of 463 N and a minimum structural factor of safety of 4.6. The contribution is stated honestly: passive shoulder assistance, remote spring storage and Bowden transmission are known principles, and what is claimed as original is the embodiment (the transmission ratio, the spring family, the dead-zone blend and the barrel-cam packaging) with prior art credited subsystem by subsystem. What does not exist is equally clearly recorded: there is no physical prototype, and no torque, EMG, comfort or fatigue testing has been performed, so nothing here is validated on a human being.',
+      stack: ['FreeCAD', 'Parametric CAD', 'Python', 'NumPy', 'Matplotlib', 'Cam Synthesis', 'Biomechanics', 'Bowden Transmission', 'FMEA', 'Design Provenance'],
+      gallery: [
+        {
+          src: `${BASE}/assets/projects/exosuit/exosuit-assembly-rear.webp`,
+          alt: 'Rear three-quarter CAD render showing the back frame rails, two vertical orange spring modules mounted on the torso, Bowden sheaths routed up to each shoulder, and the pelvic belt.',
+          caption: 'From behind: both energy modules sit vertically on the torso, and each drives its own shoulder through an independent Bowden route.',
+        },
+        {
+          src: `${BASE}/assets/projects/exosuit/exosuit-module-internals.webp`,
+          alt: 'Exploded CAD view of one torso module showing a compression spring above a cylindrical barrel cam on a shared shaft, with guide rods, bearings and an adjustment screw.',
+          caption: 'Inside a module: the compression spring above, the barrel cam and winding drum coaxial below it, and the preload screw that trims cable tension without changing the assistance level.',
+        },
+        {
+          src: `${BASE}/assets/projects/exosuit/exosuit-shoulder-internals.webp`,
+          alt: 'Close CAD view of the shoulder mechanism showing the fixed-radius pulley between bearing housings on a shaft within a structural bracket.',
+          caption: 'The shoulder: a fixed-radius pulley between paired bearings with hard stops. The arm carries only this and the cable; nothing stores energy here.',
+        },
+        {
+          src: `${BASE}/assets/projects/exosuit/exosuit-assistance-profiles.webp`,
+          alt: 'Three side-by-side plots of torque against shoulder elevation angle comparing four assistance-profile candidates against the gravitational torque curve, for no tool, a one-kilogram tool and a two-kilogram tool.',
+          caption: 'Choosing the profile: four candidate assistance curves against the gravitational load. The sine-proportional curve tracks the shape of gravity, so the percentage compensated stays constant instead of peaking where the arm needs it least.',
+        },
+        {
+          src: `${BASE}/assets/projects/exosuit/exosuit-cam-profile.webp`,
+          alt: 'Plot of delivered torque against shoulder elevation angle alongside the cam lift and cam surface radius curves, with a shaded dead zone below thirty degrees.',
+          caption: 'The corrected cam: delivered torque against the sine target, with the cam lift falling as the arm rises because the spring releases into the motion. The shaded band is the deliberate dead zone at low elevation.',
+        },
+        {
+          src: `${BASE}/assets/projects/exosuit/exosuit-barrel-cam.webp`,
+          alt: 'Three-dimensional plot of the barrel-cam groove path traced around a cylinder, with the axial lift plotted on the vertical axis.',
+          caption: 'The synthesised groove: the assistance curve unrolled onto a cylinder as an axial lift path, which is what the roller follower physically traces.',
+        },
+      ],
+    },
+  },
 
   {
     id: 'marine-link',
@@ -1154,10 +1137,6 @@ export const projects = [
     },
   },
 
-
-
-
-
   {
     id: 'bline-cane',
     category: 'Assistive Embedded Systems · Sensing',
@@ -1244,24 +1223,6 @@ export const projects = [
         },
       ],
     },
-  },
-
-
-
-  /* Hardware design work kept as a short combined mention rather than full case
-     studies — the boards support the AI and research work above, they are not
-     the headline. */
-  {
-    id: 'pcb-design',
-    category: 'PCB Design · Supporting Hardware',
-    title: 'PCB Designs: ESP32 Controller & WiFiBridge Boards',
-    description:
-      'Two KiCad boards designed alongside the embedded work. The ESP32 IoT Controller is an 80 × 80 mm four-layer board with I²C environmental sensing, USB-UART programming, a QWIIC expansion port, level-shifted LED-strip drive on fused terminals and an isolated relay. WiFiBridge V1 is a two-layer battery-powered network bridge: a Wi-Fi and Ethernet module behind a full single-cell lithium chain with USB-C charging, protection and a regulated rail. Both were taken to manufacturing-ready outputs with BOM and pick-and-place exports.',
-    tags: ['KiCad', '4-Layer PCB', 'ESP32', 'Li-ion Charging', 'DFM'],
-    image: `${BASE}/assets/projects/iot-controller/iot-controller-3d.webp`,
-    imageAlt:
-      'Three-dimensional render of a square four-layer PCB carrying an ESP32-WROOM module, a relay, screw terminals and a USB connector.',
-    accent: 'teal',
   },
 ]
 
