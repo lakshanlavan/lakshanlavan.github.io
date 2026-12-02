@@ -138,6 +138,168 @@ export const capabilities = [
 // also get a detail page at /projects/:id (see pages/ProjectDetail.jsx); the
 // card copy stays short and the full engineering write-up lives there.
 export const projects = [
+  /* ── WareGuard: drawn from the WareGuard v1.0 documentation package
+     (9 Nov 2026). Only end-user screenshots rendered with demonstration data
+     and a non-sensitive concept diagram are published here; the internal
+     manuals, server guide and evidence stay out of this public site. ── */
+  {
+    id: 'wareguard',
+    category: 'Industrial IoT · Embedded Systems · Mobile',
+    title: 'WareGuard: Smart IoT Alarm Monitoring & Control',
+    description:
+      'End-to-end platform for monitoring and remotely switching 12 V warehouse alarm sirens. ESP32 controllers keep two independent MQTT-over-TLS sessions (Wi-Fi and SIM/cellular), a FastAPI + PostgreSQL backend enforces per-warehouse access, and an Android app and Windows provisioning tool only report an alarm as switched once the controller reads its own output back.',
+    tags: ['ESP32', 'MQTT/TLS', 'SIM800L', 'FastAPI', 'PostgreSQL', 'Flutter'],
+    image: `${BASE}/assets/projects/wareguard/wareguard-dashboard-tablet.webp`,
+    imageAlt:
+      'WareGuard mobile dashboard on a tablet showing three active alarms, warehouse, device and online counts, and per-warehouse status cards.',
+    accent: 'teal',
+    detail: true,
+    caseStudy: {
+      subtitle:
+        'Remote, device-confirmed control of warehouse sirens over two independent network paths, from USB provisioning to the mobile app.',
+      period: '2026 · v1.0 release 9 Nov 2026',
+      role: 'Embedded AI Engineer, Digit Web Lanka (Pvt) Ltd.',
+      context:
+        'Warehouses with 12 V alarm sirens: one ESP32 controller per siren circuit, Dockerised backend on a Linux host, hosted Mosquitto broker',
+      evidence:
+        'Based on the WareGuard v1.0 documentation package (five manuals, 9 November 2026). Screenshots were rendered by the applications’ own test harnesses with demonstration data: no production system, customer record or live device is shown.',
+      hero: {
+        src: `${BASE}/assets/projects/wareguard/wareguard-dashboard-tablet.webp`,
+        alt: 'WareGuard mobile dashboard on a tablet: a red “3 alarms active” banner, tiles for 3 warehouses, 7 devices, 6 online and 3 alarms active, and status cards for London and Manchester warehouses.',
+        caption:
+          'WareGuard mobile dashboard: live alarm banner, fleet counts and per-warehouse status with online/offline health at a glance.',
+      },
+      metrics: [
+        { value: '2', label: 'Independent paths per controller: Wi-Fi + SIM' },
+        { value: '20 s', label: 'Device-acknowledgement window per command' },
+        { value: '606', label: 'Automated tests passing on the release' },
+        { value: '300+', label: 'Pages across five delivered manuals' },
+      ],
+      problem:
+        'Warehouse sirens could only be switched on site, a single network link was a single point of failure, and “command sent” was easily mistaken for “alarm switched”. The platform also had to give different people different levels of access per warehouse, avoid shared device credentials, and let operators act on a whole site at once without losing sight of which individual alarms actually responded.',
+      solution:
+        'Each siren is driven by an ESP32 controller that keeps two MQTT sessions to the broker at the same time: one over the warehouse Wi-Fi and one over a SIM800L cellular (PPP) link, each with its own last-will so the backend sees exactly which path is up. The mobile app calls a FastAPI backend over HTTPS; the backend checks the user’s permission for that warehouse, records the command and publishes it to the controller’s own command topic. The controller validates it, switches its GPIO output and reads the pin back, and the command is only marked confirmed when that read-back matches. Otherwise it is failed, or timed out after 20 seconds. Controllers are prepared over USB with a Windows tool that installs approved firmware and a one-time cloud claim, which the device exchanges for its own MQTT account and access-control list.',
+      architectureTitle: 'System architecture',
+      architecture: [
+        'WareGuard Device Setup (Windows): USB flashing, Wi-Fi / cellular configuration, one-time cloud claim',
+        'ESP32 controller (Classic or S3): firmware with Wi-Fi session + SIM800L cellular session',
+        'GPIO alarm output → driver stage → 12 V siren, with pin read-back on every change',
+        'Mosquitto broker: MQTT v5 over TLS (8883), one account + ACL per device',
+        'FastAPI backend: commands, acknowledgements, heartbeats, per-warehouse access, audit log',
+        'PostgreSQL with Alembic migrations, deployed with Docker Compose',
+        'WareGuard mobile app (Android): monitoring, individual and warehouse-wide alarm control',
+      ],
+      architectureNote:
+        'Each controller publishes only to its own state, heartbeat and availability topics and subscribes only to its own command topic; production firmware refuses non-TLS MQTT and verifies the broker certificate.',
+      contributionNote: 'Scoped to my work on the WareGuard v1.0 release at Digit Web Lanka.',
+      contribution: [
+        'Engineered the dual-channel connectivity model: concurrent Wi-Fi and cellular (PPP) MQTT sessions per controller, automatic reconnection, and per-channel online/offline reporting via retained availability messages and last-will.',
+        'Implemented device-confirmed alarm control end to end: command IDs, stale-command rejection, duplicate re-acknowledgement, GPIO read-back in the acknowledgement, and backend states of sent, confirmed, failed and timed out.',
+        'Designed the shared-output board profile, where the Wi-Fi and SIM requests are OR-ed onto one physical output, and made the app state explicitly when one channel is holding the siren on.',
+        'Built Warehouse Wi-Fi ALL ON / ALL OFF: preview, press-and-hold confirmation, one ordinary per-device command to each eligible controller, live per-device results, honest partial results and “send again” for the devices that did not respond.',
+        'Set up secure device onboarding: one-time claims stored only as hashes and exchanged over HTTPS for a random per-device MQTT credential and ACL.',
+        'Built per-warehouse access control (view-only or control) on top of admin/operator roles, with an audit log and activity feed.',
+        'Developed the Windows provisioning tool workflow: chip detection, approved-firmware selection, identity verification after flashing, configuration and diagnostics with guarded output tests.',
+        'Prepared the production deployment procedure with a database backup before every deployment and protection against unsafe rollbacks.',
+        'Wrote and validated the v1.0 documentation set: technical reference, user guide, server administration, ESP32 firmware & hardware guide and quick start, with 13 diagrams and a source-reference matrix.',
+      ],
+      hardware: [
+        { name: 'ESP32 controller boards', note: 'Classic ESP32 and ESP32-S3 board profiles' },
+        { name: 'SIM800L GSM modem', note: 'Cellular PPP data link for the backup MQTT session (Classic boards)' },
+        { name: 'Alarm output stage', note: 'GPIO4 (and GPIO18 on dual-output boards) driving 12 V sirens' },
+        { name: 'Warehouse Wi-Fi', note: 'Primary network path for the Wi-Fi MQTT session' },
+        { name: 'USB connection', note: 'Flashing, serial configuration and diagnostics from the technician PC' },
+      ],
+      firmwareTitle: 'Firmware & software',
+      firmware: [
+        'ESP32 firmware (C++): dual MQTT sessions, TLS with certificate verification, heartbeats every 30 s (Wi-Fi) and 120 s (SIM).',
+        'Board profiles: ESP32_CLASSIC (two outputs), ESP32_CLASSIC_SHARED (one OR-ed output) and ESP32_S3.',
+        'FastAPI REST backend with JWT authentication, PostgreSQL and Alembic migrations.',
+        'Mosquitto with dynamic security: one account and role per device, managed by the backend.',
+        'Flutter Android app: Dashboard, Warehouses, Devices, Activity and Settings.',
+        'Flutter Windows app (WareGuard Device Setup) using esptool for flashing.',
+        'Docker Compose deployment on Ubuntu with pre-deployment database backups.',
+      ],
+      challenges: [
+        {
+          title: '“Sent” is not “done”',
+          body: 'A broker acknowledgement only proves the message left the server. The controller now reads its own output pin back and reports the measured state; the backend confirms a command only when that matches the request, and the app never shows “sent” as success.',
+        },
+        {
+          title: 'One network link is one point of failure',
+          body: 'Every controller holds a Wi-Fi session and a cellular session at the same time, each with its own heartbeat and last-will. A device counts as online while either path is up, and the app shows each channel separately.',
+        },
+        {
+          title: 'Two alarm requests, one physical output',
+          body: 'On shared-output boards the Wi-Fi and SIM requests drive the same pin. Switching the Wi-Fi alarm off while the SIM alarm is on is correctly confirmed, but the siren stays on, so the app says so explicitly instead of implying silence.',
+        },
+        {
+          title: 'Acting on a whole warehouse honestly',
+          body: 'ALL ON / ALL OFF sends one ordinary command per eligible device rather than a broadcast, skips offline devices, never touches SIM alarms, and reports partial results device by device with a retry for the ones that did not confirm.',
+        },
+        {
+          title: 'No shared device credentials',
+          body: 'Each controller is provisioned with a one-time claim that the server stores only as a hash. On first boot the device exchanges it for its own random MQTT account and ACL, so one compromised device cannot read or command another.',
+        },
+      ],
+      outcome:
+        'The v1.0 release shipped with the backend in production, the Android app and the Windows provisioning tool released, and 606 automated tests passing across backend (193), mobile (93), desktop (232) and firmware (88). It was delivered with a five-manual documentation package. Formal hardware acceptance of Warehouse Wi-Fi ALL ON / ALL OFF on real controllers is still pending, and a “confirmed” command proves the controller’s GPIO read-back rather than that the siren itself sounded. Both limits are documented openly.',
+      stack: ['ESP32', 'C++', 'SIM800L', 'MQTT v5', 'TLS', 'Mosquitto', 'FastAPI', 'PostgreSQL', 'Alembic', 'Docker Compose', 'Flutter', 'Android', 'Windows', 'esptool'],
+      gallery: [
+        {
+          src: `${BASE}/assets/projects/wareguard/wareguard-warehouse-detail.webp`,
+          alt: 'WareGuard mobile warehouse detail screen listing alarm controllers with their Wi-Fi and SIM connection state.',
+          caption: 'Warehouse detail: every controller with its Wi-Fi and SIM channel state.',
+        },
+        {
+          src: `${BASE}/assets/projects/wareguard/wareguard-device-control.webp`,
+          alt: 'WareGuard device control screen with separate press-and-hold Wi-Fi and SIM alarm controls.',
+          caption: 'Device control: separate press-and-hold Wi-Fi and SIM alarm controls.',
+        },
+        {
+          src: `${BASE}/assets/projects/wareguard/wareguard-device-confirmed.webp`,
+          alt: 'WareGuard screen showing an alarm command confirmed by the device.',
+          caption: 'A command is shown as done only after the controller confirms it.',
+        },
+        {
+          src: `${BASE}/assets/projects/wareguard/wareguard-sim-holds-siren.webp`,
+          alt: 'Device screen showing the Wi-Fi alarm off while the siren output stays on because the SIM alarm is on.',
+          caption: 'Shared output made explicit: Wi-Fi alarm off, siren held on by the SIM alarm.',
+        },
+        {
+          src: `${BASE}/assets/projects/wareguard/wareguard-wifi-all-panel.webp`,
+          alt: 'London Warehouse panel with ALL ON and ALL OFF buttons, a note that only Wi-Fi alarms are switched, and the device list.',
+          caption: 'Warehouse Wi-Fi ALL ON / ALL OFF: SIM alarms untouched, offline devices skipped.',
+        },
+        {
+          src: `${BASE}/assets/projects/wareguard/wareguard-wifi-all-partial.webp`,
+          alt: 'Wi-Fi alarm result showing partly done: three of four alarms confirmed on and one device offline, with a send again button.',
+          caption: 'Honest partial result: 3 of 4 confirmed, 1 offline, with “send again” for the remainder.',
+        },
+        {
+          src: `${BASE}/assets/projects/wareguard/wareguard-device-setup-home.webp`,
+          alt: 'WareGuard Device Setup Windows app showing a connected ESP32-S3 controller with cloud, MQTT Wi-Fi and MQTT SIM status and a firmware update available.',
+          caption: 'WareGuard Device Setup (Windows): connected controller, cloud and MQTT status, approved firmware update.',
+        },
+        {
+          src: `${BASE}/assets/projects/wareguard/wareguard-device-setup-ready.webp`,
+          alt: 'WareGuard Device Setup “Device ready” screen with firmware, Wi-Fi, cellular, cloud and both MQTT sessions online, and a completed progress list from detecting to cloud activation.',
+          caption: 'Provisioning complete: detect, flash, configure, reboot, connect and cloud activation, with both MQTT sessions online.',
+        },
+        {
+          src: `${BASE}/assets/projects/wareguard/wareguard-device-setup-diagnostics.webp`,
+          alt: 'Diagnostics screen with device, network, cellular signal, cloud registration and guarded alarm output tests.',
+          caption: 'Diagnostics: Wi-Fi and cellular links, cloud sessions and guarded alarm-output tests.',
+        },
+        {
+          src: `${BASE}/assets/projects/wareguard/wareguard-shared-output-concept.webp`,
+          alt: 'Diagram: Wi-Fi request and SIM request combined with OR onto GPIO4, through the driver stage to the 12 V siren, with GPIO18 as a high-impedance input.',
+          caption: 'Shared-output board profile: two logical alarm requests OR-ed onto one physical output.',
+        },
+      ],
+    },
+  },
+
   {
     id: 'cleancity',
     category: 'Edge-to-Cloud Computer Vision · Smart City',
