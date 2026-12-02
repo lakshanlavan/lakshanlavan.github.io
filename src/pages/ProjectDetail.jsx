@@ -39,7 +39,14 @@ export default function ProjectDetail() {
 
           {c.hero && (
             <ResearchFigure
-              media={{ image: c.hero.src, imageAlt: c.hero.alt, caption: c.hero.caption }}
+              media={{
+                image: c.hero.src,
+                imageAlt: c.hero.alt,
+                caption: c.hero.caption,
+                video: c.hero.video,
+                videoPoster: c.hero.videoPoster,
+                videoCaption: c.hero.videoCaption,
+              }}
             />
           )}
 

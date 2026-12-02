@@ -543,9 +543,10 @@ export const projects = [
     description:
       'Self-hosted video security platform for warehouses. IP cameras over RTSP feed motion detection, person detection and Kalman-filter tracking; during armed security hours, people lingering in restricted zones become incidents with before/at/after frames and a ~10 s clip, pushed to a native Android app that sounds a full-screen alarm until someone acknowledges it.',
     tags: ['Person Tracking', 'Motion Detection', 'FastAPI', 'React', 'Kotlin', 'Docker'],
-    image: `${BASE}/assets/projects/eyedw/eyedw-incident-detail.webp`,
+    video: `${BASE}/assets/projects/eyedw/eyedw-tracking-card.mp4`,
+    image: `${BASE}/assets/projects/eyedw/eyedw-tracking-poster.jpg`,
     imageAlt:
-      'EyeDw incident screen: a demo camera frame of Loading Bay North with a person silhouette inside a red detection box, marked Critical and Open, with an Acknowledge button.',
+      'Real EyeDw camera frame with the person pixelated, the gate-entry restricted zone outlined and the person’s tracked path drawn behind them.',
     accent: 'blue',
     detail: true,
     caseStudy: {
@@ -556,12 +557,16 @@ export const projects = [
       context:
         'Warehouse sites with Hikvision / EZVIZ IP cameras: one Docker container on an Ubuntu server, HTTPS web UI, remote access through Cloudflare Tunnel, Android app for security staff',
       evidence:
-        'Based on the EyeDw v1.0.0 server and EyeDw Android v1.0.1 repositories and guides. The video engine (ingestion, detection, tracking, recording) is built on open-source NVR code; the security workflow, UI and Android app are EyeDw’s own. To protect privacy, all images are app screens rendered with demonstration data: no real footage, faces or people are shown, and face recognition is disabled in the product.',
+        'Based on the EyeDw v1.0.0 server and EyeDw Android v1.0.1 repositories and guides. The video engine (ingestion, detection, tracking, recording) is built on open-source NVR code; the security workflow, UI and Android app are EyeDw’s own. To protect privacy, every person in the real footage is pixelated in every frame and vehicle number plates are pixelated; camera images inside the web screenshots are blurred; the Android screens use demonstration data. Face recognition is disabled in the product.',
       hero: {
-        src: `${BASE}/assets/projects/eyedw/eyedw-incident-detail.webp`,
-        alt: 'EyeDw incident detail in landscape: a demo frame with a person silhouette in a red detection box, a Critical / Open status, the camera name and detection time, and an Acknowledge button.',
+        src: `${BASE}/assets/projects/eyedw/eyedw-web-dashboard.webp`,
+        alt: 'Real EyeDw web security dashboard: site secure banner, security mode, AI detection, recording and camera status, incident queue of gate-entry person alerts, camera health and recording retention.',
         caption:
-          'Incident detail: a person tracked in a restricted zone during armed hours becomes a critical incident with its evidence, camera and time, ready to acknowledge.',
+          'The live EyeDw security dashboard: site status, security mode, AI and recording state, the incident queue and camera health in one view. Camera thumbnails are blurred for privacy.',
+        video: `${BASE}/assets/projects/eyedw/eyedw-tracking.mp4`,
+        videoPoster: `${BASE}/assets/projects/eyedw/eyedw-tracking-poster.jpg`,
+        videoCaption:
+          'Real recording from an EyeDw camera (30 Nov 2026): a person is detected and tracked into the gate-entry restricted zone, which raised a security incident. The yellow line is the track path EyeDw recorded for this person; the person and all number plates are pixelated in every frame.',
       },
       metrics: [
         { value: '~30 ms', label: 'Person-detection inference on CPU' },
@@ -638,6 +643,26 @@ export const projects = [
         'EyeDw v1.0.0 went into production on 25 November 2026 as a single Docker image, with the previous image kept on the server for rollback, after running in pre-release builds from September. Security staff get scheduled person detection with restricted-zone and loitering rules, automatic incident evidence, camera health monitoring, and a phone alarm that keeps sounding until someone responds. The Android app was released as v1.0.1.',
       stack: ['Python', 'FastAPI', 'OpenCV', 'TensorFlow Lite', 'Kalman tracking', 'FFmpeg', 'go2rtc', 'SQLite', 'React', 'TypeScript', 'Kotlin', 'Jetpack Compose', 'Firebase FCM', 'Docker', 'nginx'],
       gallery: [
+        {
+          src: `${BASE}/assets/projects/eyedw/eyedw-web-incidents.webp`,
+          alt: 'Real EyeDw incidents page listing person incidents at the gate-entry zone with duration, off-hours tag and Acknowledged status; thumbnails blurred.',
+          caption: 'Incidents (real system): person alerts in the gate-entry zone with duration and workflow status.',
+        },
+        {
+          src: `${BASE}/assets/projects/eyedw/eyedw-web-schedule.webp`,
+          alt: 'Real EyeDw security schedule page: scheduled, 24/7 and disarmed modes, armed window by weekday and time, site time zone, and the choice between any person alert and only security incident zones.',
+          caption: 'Security schedule: when the AI is armed, the site time zone, and whether any person or only restricted zones raise incidents.',
+        },
+        {
+          src: `${BASE}/assets/projects/eyedw/eyedw-web-investigate.webp`,
+          alt: 'Real EyeDw investigate page: a grid of person detections with confidence scores, times and durations; images blurred.',
+          caption: 'Investigate: every person detection across cameras, times and zones, with confidence scores.',
+        },
+        {
+          src: `${BASE}/assets/projects/eyedw/eyedw-web-evidence.webp`,
+          alt: 'Real EyeDw evidence page with incident clips, dates, durations, acknowledged status and download buttons; previews blurred.',
+          caption: 'Evidence: automatically captured incident clips, retained and downloadable for investigation.',
+        },
         {
           src: `${BASE}/assets/projects/eyedw/eyedw-home-armed.webp`,
           alt: 'EyeDw Android home screen: an unacknowledged security incident card, security status ARMED by schedule 10 PM to 6 AM, 10 of 12 cameras online and alert readiness.',
